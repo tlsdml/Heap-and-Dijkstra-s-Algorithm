@@ -27,27 +27,28 @@ class priority_queue:
         self._max_cap = max_cap
 
     def __repr__(self):
-        return 
+        return f"{str(self._heap)}"
 
     def _parent(self, index: int):
         if index == 0:
             raise IndexError("Root node has no parent node")
-        return self._heap[(index-1)/2]
+        return self._heap[(index-1)//2]
 
 
     def insert(self, new_node):
         if (self._max_cap <= len(self._heap)):
             raise MaxcapacityError("Urgent care reached maximum capacity")
-        self._heap.append(new_node)
-        self._sort(len(self._heap) - 1)
+        if new_node not in self._heap:
+            self._heap.append(new_node)
+            self._sort(len(self._heap) - 1)
 
     def _sort(self, index):
-        while index != 0 and self._heap[self._parent[index]].urgency() < self._heap[index].urgency():
+        while index != 0 and self._parent(index).urgency < self._heap[index].urgency:
             temporary = self._heap[index]
-            self._heap[index] = self._heap[self._parent[index]]
-            self._heap[self._parent[index]] = temporary
+            self._heap[index] = self._parent(index)
+            self._heap[(index-1)//2] = temporary
 
-            index = self._parent[index]
+            index = (index-1)//2
 
     def pop(self):
         if self._heap == []:
@@ -56,7 +57,7 @@ class priority_queue:
             return self._heap.pop()
         root = self._heap[0]
         self._heap[0] = self._heap.pop()
-        self._heap._sort_down(0)
+        self._sort_down(0)
         return root
         
     def _sort_down(self, index):
@@ -68,33 +69,48 @@ class priority_queue:
                 swap_index = 2*index + 1
 
             else:
-                if self._heap[2*index + 1].urgency() > self._heap[2*index + 2].urgency():
+                if self._heap[2*index + 1].urgency > self._heap[2*index + 2].urgency:
                     swap_index = 2*index + 1
                 else:
                     swap_index = 2*index + 2
 
-            if self._heap[swap_index].urgency() <= self._heap[index].urgency():
+            if self._heap[swap_index].urgency <= self._heap[index].urgency:
                 break
 
             temporary = self._heap[index]
             self._heap[index] = self._heap[swap_index]
             self._heap[swap_index] = temporary
             index = swap_index
-        
+
+    def update(self, patient, new_urgency):
+
+        for i, p in enumerate(self._heap):
+            if p is patient:
+                original = patient.urgency
+                patient.urgency = new_urgency
+                if original > new_urgency:
+                    self._sort_down(i)
+                elif original < new_urgency:
+                    self._sort(i)
 
         
-            
-
 
 alice = Patient("alice", 23, "female", 80)
 bob = Patient("bob", 89, "male", 74)
 shin = Patient("shin", 20, "male", 23)
 
+
+
 queue = priority_queue()
 
-queue.insert(alice)
-queue.insert(bob)
 queue.insert(shin)
+queue.insert(bob)
+queue.insert(alice)
 
-
-
+print(str(queue))
+print(queue.pop())
+print(queue)
+queue.insert(alice)
+print(queue)
+queue.update(shin, 99)
+print(queue)
