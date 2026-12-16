@@ -9,7 +9,7 @@ priority queue will be max heap that root node will be the largest. I thought it
 
 Learned that heap can be implemented with list, in order of each depth, don't care about the order of sibling nodes, only parent to child node.  
 
-Formula for parent node index from the index of child node: (i - 1) / 2. Necessary for sorting heap when new node is appended. we have to see if the new node's urgency score is higher than that of parent node and switch them if it is. Keep doing it until either it's root node or it's lower than parent node.
+Formula for parent node index from the index of child node: (i - 1) // 2. Necessary for sorting heap when new node is appended. we have to see if the new node's urgency score is higher than that of parent node and switch them if it is. Keep doing it until either it's root node or it's lower than parent node.
 
 Pop() logic is to replace root node with the last element and sort that element down to be in order with heap. List's built-in pop() will always pop the last element.
 
@@ -18,3 +18,15 @@ Sorting down process: swap the root node with the last node in heap with list's 
 update logic: traverse through heap list, find the p in heap that's equivalent to input patient, can use 'is' because they should be the same object. then set the urgency score of patient with new_urgency in the input. If new score is less than original urgency score, then we should try to sort it down, if new score is greater, then call sort with index from enumerate. If the score is same then do nothing. 
 
 testing cases:
+insert:  
+inserting unordered nodes -> sort them
+inserting duplicates -> ignore
+inserting non-Patient objects such as int -> ignore
+
+pop:  
+popping an empty heap -> error
+popping non-empty heap -> deletes the top node and return it
+
+update:
+update urgency score of input Patient and reorder it
+
